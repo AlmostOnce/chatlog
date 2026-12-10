@@ -91,12 +91,16 @@ ON CONFLICT (id) DO UPDATE SET
 
 	const insertMsg = `
 INSERT OR IGNORE INTO chat_message
-    (msg_id, conversation_id, seq, sent_at, sender_id, sender_name, direction, msg_type, content_text, resources, raw)
-VALUES (?, 'test-conv-001', ?, ?, ?, ?, 1, 1, ?, NULL, ?)`
+    (msg_id, conversation_id, seq, sent_at, sender_name, is_self, msg_type, content_text, raw)
+VALUES (?, 'test-conv-001', ?, ?, ?, ?, 'text', ?, ?)`
 
 	for i, r := range rows {
-		raw := fmt.Sprintf(`{"msgId":%q,"content":%q}`, r.msgID, r.text)
-		if _, err := tx.ExecContext(ctx, insertMsg, r.msgID, i+1, r.sentAt, r.sender, r.sender, r.text, raw); err != nil {
+		raw := fmt.Sprintf(`{"id":%q,"sender":{"name":%q},"type":"text","content":{"text":%q}}`, r.msgID, r.sender, r.text)
+		isSelf := 0
+		if r.sender == "我" {
+			isSelf = 1
+		}
+		if _, err := tx.ExecContext(ctx, insertMsg, r.msgID, i+1, r.sentAt, r.sender, isSelf, r.text, raw); err != nil {
 			return err
 		}
 	}

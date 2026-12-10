@@ -21,18 +21,20 @@ LEFT JOIN (
 ORDER BY c.last_msg_at DESC
 LIMIT sqlc.arg(lim);
 
--- 消息列表：keyset 游标翻页，首屏用 sent_at='9999-12-31T23:59:59.999Z'、id=9223372036854775807
+-- 消息列表：keyset 游标翻页。
+-- 首屏把游标置为 sent_at='9999-12-31T23:59:59.999Z'、cursor_id=9223372036854775807。
 -- name: ListMessages :many
 SELECT
     id,
     msg_id,
     conversation_id,
     sent_at,
-    COALESCE(sender_id, '')   AS sender_id,
-    COALESCE(sender_name, '') AS sender_name,
-    direction,
+    COALESCE(sender_name, '')  AS sender_name,
+    is_self,
     msg_type,
+    recalled,
     COALESCE(content_text, '') AS content_text,
+    COALESCE(content_html, '') AS content_html,
     COALESCE(resources, '')    AS resources
 FROM chat_message
 WHERE conversation_id = sqlc.arg(conversation_id)
@@ -47,6 +49,7 @@ SELECT
     msg_id,
     sent_at,
     COALESCE(sender_name, '')  AS sender_name,
+    is_self,
     COALESCE(content_text, '') AS content_text,
     msg_type
 FROM chat_message
@@ -62,6 +65,7 @@ SELECT
     msg_id,
     sent_at,
     COALESCE(sender_name, '')  AS sender_name,
+    is_self,
     COALESCE(content_text, '') AS content_text,
     msg_type
 FROM chat_message

@@ -5,3 +5,6 @@ data/
 *.db-wal
 *.db-shm
 *.jsonl
+
+# 合成测试数据例外：格式回归用，不含任何真实内容
+!testdata/fixture/chunks/*.jsonl

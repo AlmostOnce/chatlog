@@ -42,6 +42,33 @@ go install github.com/sqlc-dev/sqlc/cmd/sqlc@latest
 sqlc generate     # 产物在 internal/dbgen/，不要手改
 ```
 
+## 导入（QCE 导出）
+
+支持两种导出形态，导入器自动识别：
+
+| 输入 | 形态 | 会话身份来源 |
+|---|---|---|
+| 目录（含 `manifest.json`） | `manifest.json` + `chunks/*.jsonl` | `manifest.json` 的 `chatInfo` |
+| 单个 `*.json` | `{metadata, chatInfo, statistics, messages, avatars}` | 顶层 `chatInfo` |
+
+```bash
+# 先看结构，不写库
+go run ./cmd/chatlogimport -input "D:\导出目录" -init -dry-run
+
+# 正式导入 + 对拍校验
+go run ./cmd/chatlogimport -input "D:\导出目录" -db data/chatlog.db -init
+
+# 单文件模式
+go run ./cmd/chatlogimport -input "D:\export\xxx.json" -db data/chatlog.db
+```
+
+要点：
+
+- **整批单事务**：中途失败整体回滚，重跑安全；已存在的 `msg_id` 走 `ON CONFLICT DO NOTHING` 跳过。
+- **流式读取**：单文件模式按元素解码 `messages` 数组，分块模式用 `bufio.ReadBytes`（不用 `Scanner`，避免 64 KB 单行上限，合并转发会超）。
+- **对拍六项**：文件行数 == 表行数 == `SUM(message_count)`、`sent_at` 非空、FTS 索引行数 == 全表行数、无重复 `msg_id`、`raw` 无空值。任一项不过则退出码 1。
+- 测试数据在 `testdata/fixture/`（分块）与 `testdata/single/`（单文件），均为合成内容。
+
 ## 交叉编译到手机
 
 ```bash

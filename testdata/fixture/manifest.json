@@ -1,0 +1,16 @@
+{
+  "metadata": {
+    "exportedAt": "2026-09-07T14:10:00.000Z",
+    "qceVersion": "fixture"
+  },
+  "chatInfo": {
+    "type": "private",
+    "selfUin": "3649429995",
+    "peerUin": "10001",
+    "name": "岛屿.",
+    "remark": "牢妹"
+  },
+  "statistics": {
+    "messageCount": 7
+  }
+}

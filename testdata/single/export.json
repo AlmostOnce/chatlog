@@ -1,0 +1,38 @@
+{
+  "metadata": { "exportedAt": "2026-09-07T14:10:00.000Z", "qceVersion": "fixture-single" },
+  "chatInfo": { "type": "private", "selfUin": "3649429995", "peerUin": "20002", "name": "岛屿.", "remark": "牢妹" },
+  "statistics": { "messageCount": 3 },
+  "messages": [
+    {
+      "id": "7683101296589125701",
+      "seq": "2001",
+      "timestamp": 1788790100000,
+      "sender": { "uid": "u_self", "uin": "3649429995", "name": "我" },
+      "type": "text",
+      "content": { "text": "单文件模式测试", "html": "单文件模式测试", "elements": [], "resources": [], "mentions": [] },
+      "recalled": false,
+      "system": false
+    },
+    {
+      "id": "7683101296589125702",
+      "seq": "2002",
+      "timestamp": 1788790160000,
+      "sender": { "uid": "u_fbhSXzH", "uin": "20002", "name": "牢妹", "nickname": "岛屿.", "remark": "牢妹" },
+      "type": "reply",
+      "content": { "text": "引用了一条消息", "html": "引用了一条消息", "elements": [{"type": "reply", "data": {"text": "单文件模式测试"}}], "resources": [], "mentions": [] },
+      "recalled": false,
+      "system": false
+    },
+    {
+      "id": "7683101296589125703",
+      "seq": "",
+      "timestamp": 1788790220000,
+      "sender": { "uid": "u_fbhSXzH", "uin": "20002", "name": "牢妹" },
+      "type": "voice",
+      "content": { "text": "", "html": "", "elements": [], "resources": [{"type": "voice", "path": "resources/a.amr", "duration": 8}], "mentions": [] },
+      "recalled": false,
+      "system": false
+    }
+  ],
+  "avatars": {}
+}

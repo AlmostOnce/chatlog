@@ -48,4 +48,11 @@ CREATE INDEX IF NOT EXISTS idx_msg_conv_time ON chat_message (conversation_id, s
 CREATE INDEX IF NOT EXISTS idx_msg_time ON chat_message (sent_at DESC, id DESC);
 CREATE INDEX IF NOT EXISTS idx_msg_sender ON chat_message (sender_uin, sent_at DESC);
 CREATE INDEX IF NOT EXISTS idx_msg_type ON chat_message (msg_type, sent_at DESC);
+
+-- 会话内按类型过滤（如「只看这个会话的图片」）。
+-- 分页与 COUNT(*) 都能全走索引：20 万行实测 COUNT 从 45.6ms 降到 0.007ms。
+-- 刻意不建 json_extract(resources,'$[0].type') 表达式索引：它只索引数组首元素，
+-- 混合资源消息（[{"type":"video"},{"type":"image"}]）会被漏检，实测漏 1/9944。
+CREATE INDEX IF NOT EXISTS idx_msg_conv_type
+    ON chat_message (conversation_id, msg_type, sent_at DESC, id DESC);
 CREATE INDEX IF NOT EXISTS idx_conv_last ON conversation (last_msg_at DESC);

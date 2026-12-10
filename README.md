@@ -1,11 +1,12 @@
 # chatlog
 
-聊天记录本地检索服务（Go + SQLite + FTS5），设计依据见桌面 `聊天记录数据库设计方案.md` 附录 B/C。
+聊天记录本地检索服务（Go + SQLite + FTS5），设计依据见 [`docs/聊天记录数据库设计方案.md`](docs/聊天记录数据库设计方案.md) 附录 B/C。
 
 ## 目录
 
 ```
 chatlog/
+├── docs/聊天记录数据库设计方案.md  设计稿全文（含附录 A 选型 ADR / B 执行计划 / C DDL / D 容量）
 ├── go.mod                  module chatlog，go 1.24
 ├── sqlc.yaml               sqlc 配置：SQL 输入 → internal/dbgen
 ├── cmd/chatlogd/main.go    入口：flag、建表、HTTP、优雅退出

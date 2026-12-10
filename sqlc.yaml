@@ -1,0 +1,12 @@
+version: "2"
+sql:
+  - engine: "sqlite"
+    schema: "internal/store/sql/schema.sql"
+    queries: "internal/store/sql/query.sql"
+    gen:
+      go:
+        package: "dbgen"
+        out: "internal/dbgen"
+        emit_json_tags: true
+        emit_empty_slices: true
+        emit_interface: true

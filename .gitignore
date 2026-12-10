@@ -1,0 +1,7 @@
+.idea/
+dist/
+data/
+*.db
+*.db-wal
+*.db-shm
+*.jsonl

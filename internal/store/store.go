@@ -18,7 +18,10 @@ var schemaSQL string
 var schemaFTSSQL string
 
 // Open 打开 SQLite 并设置移动端需要的 pragma。
-// maxOpenConns 固定为 1：SQLite 单写者模型，多连接只会引入 SQLITE_BUSY。
+//
+// 连接数取 4：WAL 下是「多读单写」，服务进程只读，写入只发生在导入进程。
+// 若压成 1，一个 1–2 字的 LIKE 全表扫描会把所有列表/详情请求一起堵住——
+// 手机上表现为整个界面卡死，而不是某一次搜索慢。设计稿 B.6 也是 4。
 func Open(path string) (*sql.DB, error) {
 	dsn := "file:" + path +
 		"?_pragma=busy_timeout(5000)" +
@@ -30,8 +33,8 @@ func Open(path string) (*sql.DB, error) {
 	if err != nil {
 		return nil, fmt.Errorf("打开数据库 %s: %w", path, err)
 	}
-	db.SetMaxOpenConns(1)
-	db.SetMaxIdleConns(1)
+	db.SetMaxOpenConns(4)
+	db.SetMaxIdleConns(4)
 	db.SetConnMaxLifetime(0)
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)

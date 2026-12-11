@@ -14,22 +14,38 @@ import (
 	"chatlog/internal/store"
 )
 
+// Options 是服务的装配参数。
+// MediaRoot 为空时媒体接口一律 404，但文本接口照常可用——手机端只导入文本、
+// 媒体还没拷过去时，不该影响浏览。
+type Options struct {
+	Token     string
+	MediaRoot string // 导出目录中资源文件所在根目录
+	ThumbDir  string // 缩略图缓存目录；为空则关闭缩略图，直接返回原图
+}
+
 type Server struct {
-	db    *sql.DB
-	token string
+	db        *sql.DB
+	token     string
+	mediaRoot string
+	thumbDir  string
 }
 
 // New 装配路由。Go 1.22+ 的方法+路径模式由 ServeMux 原生支持，不需要第三方路由库。
-func New(db *sql.DB, token string) http.Handler {
-	s := &Server{db: db, token: token}
+func New(db *sql.DB, opts Options) http.Handler {
+	s := &Server{db: db, token: opts.Token, mediaRoot: opts.MediaRoot, thumbDir: opts.ThumbDir}
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", s.handleHealth)
 	mux.HandleFunc("GET /api/conversations", s.todo("会话列表"))
 	mux.HandleFunc("GET /api/messages", s.todo("消息翻页"))
+	mux.HandleFunc("GET /api/messages/{id}", s.handleMessage)
+	// 检索挂两个路径：/api/search 是简写，/api/messages/search 与设计稿 §8.2
+	// 的契约一致。ServeMux 里字面量段优先于 {id}，所以 search 不会被当成消息 id。
 	mux.HandleFunc("GET /api/search", s.handleSearch)
+	mux.HandleFunc("GET /api/messages/search", s.handleSearch)
 	mux.HandleFunc("GET /api/context", s.todo("上下文"))
 	mux.HandleFunc("GET /api/stats", s.todo("统计"))
+	mux.HandleFunc("GET /api/media/{id}/{index}", s.handleMedia)
 
 	return s.withAuth(mux)
 }

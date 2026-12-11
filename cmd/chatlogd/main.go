@@ -18,12 +18,31 @@ import (
 
 func main() {
 	var (
-		dbPath = flag.String("db", "./data/chatlog.db", "SQLite 数据库文件路径")
-		addr   = flag.String("listen", "127.0.0.1:8080", "监听地址")
-		token  = flag.String("token", "", "Bearer token，留空则不校验（仅限本机调试）")
-		initDB = flag.Bool("init", false, "启动前建表（幂等）")
+		dbPath   = flag.String("db", "./data/chatlog.db", "SQLite 数据库文件路径")
+		addr     = flag.String("listen", "127.0.0.1:8080", "监听地址（手机端只绑回环，不要用 0.0.0.0）")
+		token    = flag.String("token", "", "Bearer token，留空则不校验（仅限本机调试）")
+		initDB   = flag.Bool("init", false, "启动前建表（幂等）")
+		media    = flag.String("media-root", "", "资源文件根目录（图片/视频本体），留空则媒体接口返回 404")
+		thumbDir = flag.String("thumb-dir", "", "缩略图缓存目录，默认 <db 同目录>/thumbs；置 - 可关闭")
 	)
 	flag.Parse()
+
+	if *thumbDir == "" {
+		*thumbDir = filepath.Join(filepath.Dir(*dbPath), "thumbs")
+	}
+	if *thumbDir == "-" {
+		*thumbDir = ""
+	}
+	if *media != "" {
+		abs, err := filepath.Abs(*media)
+		if err != nil {
+			log.Fatalf("解析 media-root 失败: %v", err)
+		}
+		if st, err := os.Stat(abs); err != nil || !st.IsDir() {
+			log.Fatalf("media-root 不是可读目录: %s", abs)
+		}
+		*media = abs
+	}
 
 	if dir := filepath.Dir(*dbPath); dir != "" && dir != "." {
 		if err := os.MkdirAll(dir, 0o755); err != nil {
@@ -49,7 +68,7 @@ func main() {
 
 	srv := &http.Server{
 		Addr:              *addr,
-		Handler:           httpapi.New(db, *token),
+		Handler:           httpapi.New(db, httpapi.Options{Token: *token, MediaRoot: *media, ThumbDir: *thumbDir}),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 

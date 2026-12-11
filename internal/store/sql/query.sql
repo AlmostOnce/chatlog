@@ -2,7 +2,6 @@
 -- name: ListConversations :many
 SELECT
     c.id,
-    c.type,
     COALESCE(c.display_name, '') AS display_name,
     COALESCE(c.remark, '')       AS remark,
     c.message_count,

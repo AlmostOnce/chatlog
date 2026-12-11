@@ -39,10 +39,9 @@ type Report struct {
 }
 
 const upsertConversationSQL = `
-INSERT INTO conversation (id, owner_uin, peer_uin, type, display_name, remark, source_path)
-VALUES (?, ?, ?, ?, ?, ?, ?)
+INSERT INTO conversation (id, owner_uin, peer_uin, display_name, remark, source_path)
+VALUES (?, ?, ?, ?, ?, ?)
 ON CONFLICT (id) DO UPDATE SET
-    type        = excluded.type,
     display_name = excluded.display_name,
     remark      = excluded.remark,
     source_path = excluded.source_path,
@@ -72,13 +71,9 @@ func Run(ctx context.Context, opt Options) (*Report, error) {
 	owner := pickString(exp.ChatInfo, "selfUin", "self_uin", "selfQQ", "selfUinNumber")
 	peer := pickString(exp.ChatInfo, "peerUin", "peer_uin", "peerQQ", "targetUin", "uin")
 	nickname := pickString(exp.ChatInfo, "remark", "name", "peerName", "title", "displayName")
-	convType := pickString(exp.ChatInfo, "type", "chatType")
 
 	if owner == "" || peer == "" {
 		return nil, fmt.Errorf("chatInfo 缺少 selfUin 或 peerUin，无法确定会话身份（拿到的是: %v）", sortedKeys(exp.ChatInfo))
-	}
-	if convType == "" {
-		convType = "private"
 	}
 
 	rep.Source = exp.Source
@@ -100,7 +95,7 @@ func Run(ctx context.Context, opt Options) (*Report, error) {
 		}()
 
 		if _, err := tx.ExecContext(ctx, upsertConversationSQL,
-			rep.ConversationID, owner, peer, convType, nullIfBlank(nickname), nullIfBlank(nickname), exp.Source,
+			rep.ConversationID, owner, peer, nullIfBlank(nickname), nullIfBlank(nickname), exp.Source,
 		); err != nil {
 			return nil, fmt.Errorf("写入会话失败: %w", err)
 		}

@@ -9,13 +9,12 @@
 -- 机器可查询的数据字典在 schema_doc.sql（表 schema_doc），
 -- 两边必须同步修改。
 
--- ── 表 conversation：一个会话一行（单聊为对方，群聊为群） ──────────────
+-- ── 表 conversation：一个私聊会话一行（本项目只处理私聊，不含群聊） ────
 CREATE TABLE IF NOT EXISTS conversation (
     id            TEXT PRIMARY KEY,                                   -- 会话主键，由 owner_uin + peer_uin 派生
     owner_uin     TEXT    NOT NULL DEFAULT '',                        -- 会话归属账号（导出者本人的 QQ 号）
-    peer_uin      TEXT    NOT NULL DEFAULT '',                        -- 对方 QQ 号；群聊时为群号
-    type          TEXT    NOT NULL DEFAULT 'private',                 -- 会话类型：private 单聊 / group 群聊
-    display_name  TEXT,                                               -- 会话显示名（群名或对方昵称）
+    peer_uin      TEXT    NOT NULL DEFAULT '',                        -- 对方 QQ 号（私聊只有这一个参与者）
+    display_name  TEXT,                                               -- 展示名，取好友备注或对方昵称
     remark        TEXT,                                               -- 备注名（我给对方设的备注，展示时优先于 display_name）
     message_count INTEGER NOT NULL DEFAULT 0,                         -- 已入库消息条数，导入后按表内实际行数回填
     first_msg_at  TEXT,                                               -- 最早一条消息时间，UTC ISO8601 毫秒
@@ -35,7 +34,7 @@ CREATE TABLE IF NOT EXISTS chat_message (
     sender_uin      TEXT,                                             -- 发送者 QQ 号
     sender_uid      TEXT,                                             -- 发送者 UID（新版协议字段）
     sender_name     TEXT,                                             -- 发送者原始名称
-    sender_nickname TEXT,                                             -- 发送者群昵称
+    sender_nickname TEXT,                                             -- 发送者 QQ 昵称（私聊无群名片）
     sender_remark   TEXT,                                             -- 发送者备注名（我给他设的名字）
     is_self         INTEGER NOT NULL DEFAULT 0,                       -- 是否本人发送：1 是 / 0 否
     msg_type        TEXT    NOT NULL,                                 -- 消息类型 text/image/voice/video/file/system…，TEXT 便于扩展新类型

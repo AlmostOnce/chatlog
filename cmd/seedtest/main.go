@@ -77,8 +77,8 @@ func insertAll(ctx context.Context, db *sql.DB, rows []seed) error {
 	defer tx.Rollback()
 
 	const upsertConv = `
-INSERT INTO conversation (id, type, display_name, message_count, first_msg_at, last_msg_at)
-VALUES (?, 'private', '测试会话', ?, ?, ?)
+INSERT INTO conversation (id, display_name, message_count, first_msg_at, last_msg_at)
+VALUES (?, '测试会话', ?, ?, ?)
 ON CONFLICT (id) DO UPDATE SET
     message_count = excluded.message_count,
     first_msg_at  = excluded.first_msg_at,
